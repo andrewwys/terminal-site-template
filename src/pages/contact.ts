@@ -2,6 +2,9 @@ import { contactEmail, firstName, formspreeConfigured, profile } from "../data/s
 import { html } from "../lib/html";
 import type { Page } from "./types";
 
+/** The form needs somewhere to send: Formspree, or an email link to open the visitor's mail app with. */
+export const canSendMessage = (): boolean => formspreeConfigured() || contactEmail() !== "";
+
 export const contact: Page = {
   id: "contact",
   title: "Contact",
@@ -22,32 +25,11 @@ export const contact: Page = {
       </div>
     </section>
 
-    <section class="tool" aria-labelledby="form-h">
-      <h2 id="form-h" class="tool-call"><span class="dot" aria-hidden="true">⏺</span> Send a message</h2>
-      <form class="contact-form" novalidate>
-        <label class="field">
-          <span class="q"><span class="accent">?</span> Your name <span class="dim">›</span></span>
-          <input data-nav name="name" autocomplete="name" required maxlength="100" placeholder="Ada Lovelace" />
-        </label>
-        <label class="field">
-          <span class="q"><span class="accent">?</span> Your email <span class="dim">›</span></span>
-          <input data-nav name="email" type="email" autocomplete="email" required maxlength="200" placeholder="ada@example.com" />
-        </label>
-        <label class="field field-msg">
-          <span class="q"><span class="accent">?</span> Message <span class="dim">›</span></span>
-          <textarea data-nav name="message" rows="5" required maxlength="5000" placeholder="Hi ${firstName()}, …"></textarea>
-        </label>
-        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <div class="form-actions">
-          <button data-nav type="submit" class="btn">Send <span aria-hidden="true">↵</span></button>
-          <span class="dim hint">Esc leaves a field · ↑↓ move between fields</span>
-        </div>
-        <p class="form-status" role="status" aria-live="polite"></p>
-      </form>
-    </section>
+    ${canSendMessage() ? messageForm() : ""}
   `,
   mount: (root) => {
-    const form = root.querySelector<HTMLFormElement>(".contact-form")!;
+    const form = root.querySelector<HTMLFormElement>(".contact-form");
+    if (!form) return;
     const status = form.querySelector<HTMLElement>(".form-status")!;
     const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
 
@@ -91,10 +73,39 @@ export const contact: Page = {
         form.reset();
         say("✓ Message sent. Thanks, I'll get back to you soon.", "ok");
       } catch {
-        say(`✗ Couldn't send right now. Please email ${contactEmail()} instead.`, "err");
+        const email = contactEmail();
+        say(email ? `✗ Couldn't send right now. Please email ${email} instead.` : "✗ Couldn't send right now. Please try again later.", "err");
       } finally {
         button.disabled = false;
       }
     });
   },
 };
+
+function messageForm() {
+  return html`
+    <section class="tool" aria-labelledby="form-h">
+      <h2 id="form-h" class="tool-call"><span class="dot" aria-hidden="true">⏺</span> Send a message</h2>
+      <form class="contact-form" novalidate>
+        <label class="field">
+          <span class="q"><span class="accent">?</span> Your name <span class="dim">›</span></span>
+          <input data-nav name="name" autocomplete="name" required maxlength="100" placeholder="Ada Lovelace" />
+        </label>
+        <label class="field">
+          <span class="q"><span class="accent">?</span> Your email <span class="dim">›</span></span>
+          <input data-nav name="email" type="email" autocomplete="email" required maxlength="200" placeholder="ada@example.com" />
+        </label>
+        <label class="field field-msg">
+          <span class="q"><span class="accent">?</span> Message <span class="dim">›</span></span>
+          <textarea data-nav name="message" rows="5" required maxlength="5000" placeholder="Hi ${firstName()}, …"></textarea>
+        </label>
+        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="form-actions">
+          <button data-nav type="submit" class="btn">Send <span aria-hidden="true">↵</span></button>
+          <span class="dim hint">Esc leaves a field · ↑↓ move between fields</span>
+        </div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  `;
+}

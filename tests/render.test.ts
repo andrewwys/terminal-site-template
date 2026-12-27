@@ -92,6 +92,16 @@ describe("pages render from the site content they're given", () => {
     expect(home.render().value).toContain("Grace Hopper");
     expect(postsPage.render().value).toContain("No posts yet");
   });
+
+  test("About shows fullName when set; Home keeps the short name", () => {
+    expect(about.render().value).toContain("<strong>Ada Lovelace</strong>");
+    const s = fixtureSite();
+    s.config.profile.fullName = "Ada K. Lovelace";
+    setSite(s);
+    expect(about.render().value).toContain("<strong>Ada K. Lovelace</strong>");
+    expect(home.render().value).toContain("Ada Lovelace");
+    expect(home.render().value).not.toContain("Ada K. Lovelace");
+  });
 });
 
 describe("projects", () => {

@@ -1,5 +1,6 @@
 import { idOf, visibleEntries } from "../data/nav";
 import { profile, site } from "../data/site";
+import { DEFAULT_THEME, THEMES } from "../data/themes";
 import { esc } from "../lib/html";
 import { prefersReducedMotion, sleep, typeText } from "../lib/motion";
 
@@ -40,7 +41,7 @@ export async function runBoot(): Promise<void> {
       ? [{ text: `  ✓ loaded ${projectCount} ${projectCount === 1 ? "project" : "projects"} from ${projectsId}/`, cls: "ok", pause: 140 }]
       : []),
     { text: `  ✓ loaded ${postCount} ${postCount === 1 ? "post" : "posts"} from ${postsId}/`, cls: "ok", pause: 140 },
-    { text: "  ✓ snow machine online", cls: "ok", pause: 140 },
+    { text: `  ✓ ${THEMES[site().config.site.theme ?? DEFAULT_THEME].boot}`, cls: "ok", pause: 140 },
     { text: "  ✓ warp pipes connected", cls: "ok", pause: 320 },
   ];
 

@@ -18,7 +18,7 @@ export const about: Page = {
         <div class="tool-result">
           <span class="elbow" aria-hidden="true">⎿</span>
           <div class="prose">
-            <p class="lead"><strong>${p.name}</strong> · <span class="accent">${p.title}</span></p>
+            <p class="lead"><strong>${p.fullName ?? p.name}</strong> · <span class="accent">${p.title}</span></p>
             ${p.bio.map((para) => html`<p>${para}</p>`)}
           </div>
         </div>

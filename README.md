@@ -40,6 +40,11 @@ Edit these on GitHub, or clone the repository and run it locally (below).
 isn't `https://`, `http://` or `mailto:` fails the build with a list of every problem. Editors
 that understand JSON Schema (VS Code does) give autocomplete from `site.config.schema.json`.
 
+### Theme
+
+Set `site.theme` to `winter` (the default), `space-invaders` or `spring`. Each has its own colours
+and its own animated picture on Home.
+
 ### Your photo
 
 Add a square image of at least 440×440 to `src/assets/` (`.svg`, `.png`, `.jpg`, `.jpeg` or
@@ -200,4 +205,4 @@ caching headers.
 The code is under the [MIT License](LICENSE). Your content (`site.config.json`, `content/`, your
 photo and portrait) is yours.
 
-Made from the [terminal career site](https://github.com/andrewwys/bun-andrewwy) by Andrew WY.
+Made from the [terminal career site](https://github.com/andrewwys/bun-andrewwy) by Andrew Sit.

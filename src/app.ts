@@ -6,7 +6,8 @@ import { runBoot } from "./components/boot";
 import { Prompt, type Command } from "./components/prompt";
 import { homeId, MAX_NUMBER_KEYS, navEntries, stepFrom, tabsMarkup } from "./data/nav";
 import { setSite } from "./data/site";
-import { studioLink } from "./data/studio";
+import { STUDIO_FORK_URL, STUDIO_URL, studioLink } from "./data/studio";
+import { DEFAULT_THEME } from "./data/themes";
 import type { SiteContent } from "./data/types";
 import { html } from "./lib/html";
 import { KeyNav } from "./lib/keynav";
@@ -34,6 +35,7 @@ export function boot(content: SiteContent): void {
     const el = document.querySelector(sel);
     if (el) el.textContent = text;
   };
+  document.documentElement.dataset.theme = content.config.site.theme ?? DEFAULT_THEME;
   setText("#site-name", content.config.site.name);
   setText("#status-title", profile.title);
 
@@ -179,7 +181,7 @@ export function boot(content: SiteContent): void {
       name: "edit",
       aliases: ["login", "studio"],
       desc: "edit this site in the Studio",
-      hidden: true, // for the site's owner; visitors get /fork later
+      hidden: true, // for the site's owner; visitors use /fork
       run: () => {
         const url = studioLink(content.config.site.repo);
         window.open(url, "_blank", "noopener");
@@ -189,11 +191,13 @@ export function boot(content: SiteContent): void {
     {
       name: "fork",
       aliases: ["spawn", "init"],
-      desc: "make your own copy of this site (coming soon)",
-      // Placeholder until /fork is built (docs/proposals/fork-your-own-site.md, phase 5).
-      run: () => html`<span class="warn">/fork is coming soon.</span> It will create a copy of this site in your own
-        GitHub account and deploy it to GitHub Pages. The code is MIT-licensed, so you can already
-        copy it from <a href="https://github.com/andrewwys/bun-andrewwy" target="_blank" rel="noopener">the repo</a>.`,
+      desc: "make your own site like this one, or edit it",
+      run: () => {
+        window.open(STUDIO_FORK_URL, "_blank", "noopener");
+        return html`opening the Studio: <a href="${STUDIO_FORK_URL}" target="_blank" rel="noopener">${STUDIO_FORK_URL}</a><br>
+          Sign in with GitHub to make your own copy of this site, published free on GitHub Pages.<br>
+          <span class="dim">Already made one?</span> <a href="${STUDIO_URL}" target="_blank" rel="noopener">Edit your site</a>.`;
+      },
     },
     { name: "clear", desc: "clear this output", run: () => {} },
     { name: "date", desc: "", hidden: true, run: () => new Date().toString() },

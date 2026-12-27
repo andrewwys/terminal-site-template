@@ -1,5 +1,5 @@
 /**
- * Builds the homepage's winter scene: snowy pine trees and a cosy house on a
+ * The grid the homepage's scenes are drawn on, and the winter scene: snowy pine trees and a cosy house on a
  * snowy ground, plus Santa's sleigh and reindeer that fly across the sky.
  *
  * The scene has two layers on the same 68×17 cell grid:
@@ -42,7 +42,35 @@ export type Tone =
   | "ground-snow"
   | "soil"
   | "moon"
-  | "star";
+  | "star"
+  // Space Invaders
+  | "alien-a"
+  | "alien-b"
+  | "alien-c"
+  | "ufo"
+  | "cannon"
+  | "shield"
+  | "laser"
+  | "bomb"
+  | "hud"
+  | "hud-dim"
+  // Spring
+  | "blossom-light"
+  | "blossom"
+  | "blossom-dark"
+  | "bark"
+  | "leaf-light"
+  | "leaf"
+  | "leaf-dark"
+  | "stem"
+  | "hill"
+  | "sun"
+  | "cloud"
+  | "tulip-red"
+  | "tulip-gold"
+  | "daisy"
+  | "bell"
+  | "pollen";
 
 export interface Cell {
   ch: string;
@@ -71,24 +99,38 @@ function put(g: Grid, x: number, y: number, ch: string, tone: Tone): void {
   row[x] = { ch, tone };
 }
 
-function px(p: Pixels, x: number, y: number, tone: Tone | null): void {
+export function px(p: Pixels, x: number, y: number, tone: Tone | null): void {
   const row = p[y];
   if (!row || x < 0 || x >= row.length) return;
   row[x] = tone;
 }
 
-function rect(p: Pixels, x: number, y: number, w: number, h: number, tone: Tone): void {
+export function rect(p: Pixels, x: number, y: number, w: number, h: number, tone: Tone): void {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(p, x + i, y + j, tone);
 }
 
 /** Stamps a pixel map; `.` is transparent, other letters map through `key`. */
-function sprite(p: Pixels, x: number, y: number, map: readonly string[], key: Record<string, Tone>): void {
+export function sprite(p: Pixels, x: number, y: number, map: readonly string[], key: Record<string, Tone>): void {
   map.forEach((line, j) => {
     [...line].forEach((ch, i) => {
       const tone = key[ch];
       if (tone) px(p, x + i, y + j, tone);
     });
   });
+}
+
+/** A pixel map as its own small layer. */
+export function toPixels(map: readonly string[], key: Record<string, Tone>): Pixels {
+  return map.map((line) => [...line].map((ch) => key[ch] ?? null));
+}
+
+export function blankScene(cols = SCENE_COLS, rows = SCENE_ROWS): Scene {
+  return {
+    cols,
+    rows,
+    glyphs: Array.from({ length: rows }, () => Array.from({ length: cols }, blank)),
+    pixels: Array.from({ length: rows * 2 }, () => Array.from({ length: cols }, () => null)),
+  };
 }
 
 /** Pine tree centred on `cx`, `h` rows of branches, trunk sitting on row `base`. */
@@ -115,9 +157,11 @@ function tree(g: Grid, cx: number, base: number, h: number): void {
 /**
  * A log-cabin style house: walls `w` pixels wide standing on pixel row
  * `floor`, a snowy 45° roof, a smoking chimney, lit windows, a door with a
- * wreath and a string of lights under the eaves.
+ * wreath and a string of lights under the eaves. In spring there's no snow or
+ * lights, and the window boxes are in flower.
  */
-function house(p: Pixels, g: Grid, x: number, floor: number, w: number, wallH: number): void {
+export function house(p: Pixels, g: Grid, x: number, floor: number, w: number, wallH: number, season: "winter" | "spring" = "winter"): void {
+  const trim: Tone = season === "winter" ? "snow" : "wall-dark";
   const wallTop = floor - wallH + 1;
   for (let j = 0; j < wallH; j++) rect(p, x, wallTop + j, w, 1, j % 3 === 2 ? "wall-dark" : "wall");
 
@@ -134,23 +178,23 @@ function house(p: Pixels, g: Grid, x: number, floor: number, w: number, wallH: n
     const b = right - half + 1 + k;
     for (let i = a; i <= b; i++) {
       const edge = i - a < 2 || b - i < 2;
-      px(p, i, y, edge || k < 2 ? "snow" : k % 2 === 0 ? "roof-dark" : "roof");
+      px(p, i, y, edge || k < 2 ? trim : k % 2 === 0 ? "roof-dark" : "roof");
     }
   }
   // Chimney on the right slope, poking out above the roof.
   const chX = right - 5;
   const chTop = apex + 3;
   rect(p, chX, chTop, 2, 3, "chimney");
-  rect(p, chX - 1, chTop - 1, 4, 1, "snow");
+  rect(p, chX - 1, chTop - 1, 4, 1, trim);
   const chRow = Math.floor((chTop - 1) / 2);
   put(g, chX + 1, chRow - 1, "~", "smoke");
   put(g, chX + 2, chRow - 2, "(", "smoke");
   put(g, chX + 1, chRow - 3, "~", "smoke");
 
   // Snow along the eave and a string of lights just below it.
-  rect(p, left, eave, right - left + 1, 1, "snow");
+  rect(p, left, eave, right - left + 1, 1, trim);
   const lights: Tone[] = ["light-r", "light-y", "light-b"];
-  for (let i = x; i < x + w; i += 2) px(p, i, wallTop, lights[(i - x) / 2 % 3]!);
+  if (season === "winter") for (let i = x; i < x + w; i += 2) px(p, i, wallTop, lights[(i - x) / 2 % 3]!);
 
   // Door with a wreath: centred between two windows when the house is wide
   // enough, otherwise beside a single window.
@@ -168,7 +212,8 @@ function house(p: Pixels, g: Grid, x: number, floor: number, w: number, wallH: n
     px(p, wx + 2, wallTop + 4, "frame");
     px(p, wx + 2, wallTop + 6, "frame");
     rect(p, wx + 1, wallTop + 5, 3, 1, "frame");
-    rect(p, wx, wallTop + 8, 5, 1, "snow");
+    if (season === "winter") rect(p, wx, wallTop + 8, 5, 1, "snow");
+    else for (let i = 0; i < 5; i++) px(p, wx + i, wallTop + 8, i % 2 ? "leaf" : "tulip-red");
   }
 }
 
@@ -245,8 +290,7 @@ function ground(p: Pixels, cols: number, rows: number): void {
 }
 
 export function buildScene(cols = SCENE_COLS, rows = SCENE_ROWS): Scene {
-  const glyphs: Grid = Array.from({ length: rows }, () => Array.from({ length: cols }, blank));
-  const pixels: Pixels = Array.from({ length: rows * 2 }, () => Array.from({ length: cols }, () => null));
+  const { glyphs, pixels } = blankScene(cols, rows);
   const base = rows - 3; // last cell row above the ground
   const floor = base * 2 + 1; // last pixel row above the ground
 

@@ -56,6 +56,35 @@
   --gutter: 16px;
 }
 
+/* ── Themes ───────────────────────────────────────────────────────────────── */
+/* `site.theme` sets data-theme on <html>. Winter is the default, in :root above. */
+[data-theme="space-invaders"] {
+  --bg: #0a0a10;
+  --bg-2: #12121b;
+  --bg-3: #1c1c29;
+  --fg: #e4ece6;
+  --dim: #8d95a5;
+  --faint: #596073;
+  --border: #30354a;
+  --accent: #55e07a;
+  --accent-2: #a9f2ba;
+  --link: #7cc8ff;
+  --star: #6b7390;
+}
+
+[data-theme="spring"] {
+  --bg: #141a16;
+  --bg-2: #1a221c;
+  --bg-3: #243027;
+  --fg: #ecf0e6;
+  --dim: #96a491;
+  --faint: #60705f;
+  --border: #38473b;
+  --accent: #f190b5;
+  --accent-2: #f8bfd4;
+  --link: #8fc9f5;
+}
+
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 *,
 *::before,
@@ -476,6 +505,81 @@ textarea {
 .t-moon { fill: var(--moon); }
 .t-star { fill: var(--star); }
 
+/* Space Invaders */
+.t-alien-a { fill: #ff6fb5; }
+.t-alien-b { fill: #62d9ff; }
+.t-alien-c { fill: #ffd84f; }
+.t-ufo { fill: #ff5c5c; }
+.t-cannon,
+.t-shield { fill: #55e07a; }
+.t-laser,
+.t-hud { fill: #f4f7f4; }
+.t-bomb { fill: #ff9d4d; }
+.t-hud-dim { fill: #8d95a5; }
+
+/* Spring */
+.t-blossom-light { fill: #fbd3e1; }
+.t-blossom { fill: #f3a3c1; }
+.t-blossom-dark { fill: #d6789f; }
+.t-bark { fill: #6b4a38; }
+.t-leaf-light { fill: #9fd672; }
+.t-leaf { fill: #6bb356; }
+.t-leaf-dark { fill: #4a8c45; }
+.t-stem { fill: #8ed36b; }
+.t-hill { fill: #2b4a33; }
+.t-sun { fill: #ffd978; }
+.t-cloud { fill: #55645a; }
+.t-tulip-red { fill: #ff6b6b; }
+.t-tulip-gold { fill: #ffc94d; }
+.t-daisy { fill: #ffffff; }
+.t-bell { fill: #b39bff; }
+.t-pollen { fill: #ffc94d; }
+
+/* The saucer crosses now and then, and spends the rest of the time out of sight. */
+.hero-ufo {
+  transform: translateX(500px);
+}
+.hero-butterfly-1 {
+  transform: translate(205px, 150px);
+}
+.hero-butterfly-2 {
+  transform: translate(395px, 215px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-ufo {
+    animation: ufo-fly 18s linear infinite;
+  }
+  .hero-butterfly-1 {
+    animation: butterfly-1 24s ease-in-out infinite;
+  }
+  .hero-butterfly-2 {
+    animation: butterfly-2 31s ease-in-out infinite;
+  }
+}
+
+@keyframes ufo-fly {
+  0%, 35% { transform: translateX(690px); }
+  90%, 100% { transform: translateX(-90px); }
+}
+
+@keyframes butterfly-1 {
+  0%, 100% { transform: translate(205px, 150px); }
+  15% { transform: translate(250px, 215px); }
+  30% { transform: translate(180px, 235px); }
+  50% { transform: translate(90px, 200px); }
+  70% { transform: translate(20px, 235px); }
+  85% { transform: translate(120px, 170px); }
+}
+
+@keyframes butterfly-2 {
+  0%, 100% { transform: translate(395px, 215px); }
+  20% { transform: translate(350px, 240px); }
+  40% { transform: translate(420px, 130px); }
+  60% { transform: translate(560px, 90px); }
+  80% { transform: translate(600px, 225px); }
+}
+
 .identity {
   display: grid;
   gap: 6px;
@@ -588,7 +692,7 @@ textarea {
 .avatar:focus-visible .avatar-frame,
 .avatar[aria-pressed="true"] .avatar-frame {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgb(217 119 87 / 0.18);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .avatar:hover .avatar-real,
@@ -953,7 +1057,7 @@ textarea {
   bottom: 0;
   z-index: 5;
   padding: 8px var(--gutter) 6px;
-  background: linear-gradient(to bottom, rgb(20 20 19 / 0.85), var(--bg) 24px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 85%, transparent), var(--bg) 24px);
   backdrop-filter: blur(4px);
 }
 

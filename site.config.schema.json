@@ -45,10 +45,23 @@
           "minLength": 1,
           "maxLength": 300
         },
+        "theme": {
+          "description": "Colours and the animated picture on Home. Defaults to \"winter\".",
+          "enum": [
+            "winter",
+            "space-invaders",
+            "spring"
+          ]
+        },
         "repo": {
           "description": "The site's GitHub repository, \"owner/name\". The /edit command opens it in the Studio.",
           "type": "string",
           "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$"
+        },
+        "url": {
+          "description": "The site's public https:// address, e.g. \"https://example.com/\". Used for the canonical link, og:url, robots.txt and sitemap.xml.",
+          "type": "string",
+          "pattern": "^https://[A-Za-z0-9.-]+(?::\\d+)?(?:/[A-Za-z0-9._~/-]*)?$"
         }
       }
     },
@@ -72,6 +85,12 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80
+        },
+        "fullName": {
+          "description": "Optional longer form of your name (e.g. with middle initials), shown on About instead of name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
         },
         "handle": {
           "description": "Short lowercase id, shown as the home directory (~/handle).",

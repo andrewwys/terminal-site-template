@@ -52,7 +52,7 @@ function listView(base: string) {
     ${
       posts.length
         ? html`<ul class="post-list">${posts.map((p) => postItem(p, base))}</ul>`
-        : html`<p class="dim">No posts yet. Write one in <kbd>content/posts/</kbd> or run <kbd>bun run posts:import</kbd>.</p>`
+        : html`<p class="dim">No posts yet. Check back soon.</p>`
     }`;
 }
 

@@ -3,7 +3,7 @@
   "navigationFallback": {
     "rewrite": "/index.html",
     "exclude": [
-      "/*.{js,css,svg,png,jpg,jpeg,webp,gif,ico,json,txt}"
+      "/*.{js,css,svg,png,jpg,jpeg,webp,gif,ico,json,txt,xml}"
     ]
   },
   "routes": [

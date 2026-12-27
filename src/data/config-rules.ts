@@ -3,11 +3,15 @@
  * and the Studio in the browser check a config the same way.
  */
 import { PAGE_ID_PATTERN, RESERVED_PAGE_IDS, V1_PAGES } from "./pages";
+import { THEME_IDS } from "./themes";
 import { LINK_IDS, PAGE_TYPES, type SiteConfig } from "./types";
 
 export const SCHEMA_VERSION = 2;
 
 /** `owner/name` of a GitHub repository. */
+/** The site's public address: https, a host, an optional path, no query or fragment. */
+export const SITE_URL_PATTERN = /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[A-Za-z0-9._~\/-]*)?$/;
+
 export const REPO_PATTERN = /^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/;
 
 /** Thrown with every problem found, so one build run shows them all. */
@@ -73,20 +77,24 @@ export function validateConfig(input: unknown): SiteConfig {
   const site = input.site;
   if (site !== undefined && !isObj(site)) fail("site", "must be an object");
   if (isObj(site)) {
-    keys(site, "site", ["name", "description"], ["shareDescription", "repo"]);
+    keys(site, "site", ["name", "description"], ["shareDescription", "theme", "repo", "url"]);
+    if (site.theme !== undefined && !(THEME_IDS as readonly unknown[]).includes(site.theme)) fail("site.theme", `must be one of ${THEME_IDS.join(", ")}`);
     if (site.repo !== undefined && (typeof site.repo !== "string" || !REPO_PATTERN.test(site.repo)))
       fail("site.repo", 'must be a GitHub repository as "owner/name"');
     if (site.name !== undefined && (typeof site.name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$/.test(site.name)))
       fail("site.name", "must be 1–39 letters, digits, '.', '_' or '-', starting with a letter or digit");
     str(site.description, "site.description", { max: 300 });
     str(site.shareDescription, "site.shareDescription", { max: 300 });
+    if (site.url !== undefined && (typeof site.url !== "string" || !SITE_URL_PATTERN.test(site.url)))
+      fail("site.url", 'must be the site\'s https:// address, e.g. "https://example.com/" (no query or #)');
   }
 
   const p = input.profile;
   if (p !== undefined && !isObj(p)) fail("profile", "must be an object");
   if (isObj(p)) {
-    keys(p, "profile", ["name", "handle", "title", "keywords", "bio", "skills", "photo", "links", "formspreeId"]);
+    keys(p, "profile", ["name", "handle", "title", "keywords", "bio", "skills", "photo", "links", "formspreeId"], ["fullName"]);
     str(p.name, "profile.name", { max: 80 });
+    str(p.fullName, "profile.fullName", { max: 120 });
     if (p.handle !== undefined && (typeof p.handle !== "string" || !/^[a-z0-9][a-z0-9._-]{0,38}$/.test(p.handle)))
       fail("profile.handle", "must be 1–39 lowercase letters, digits, '.', '_' or '-', starting with a letter or digit");
     str(p.title, "profile.title", { max: 80 });

@@ -1,3 +1,5 @@
+import type { ThemeId } from "./themes";
+
 /** `site.config.json`: everything personal about the site. Checked at build time by `scripts/lib/config.ts`. */
 export interface SiteConfig {
   schemaVersion: 2;
@@ -32,8 +34,12 @@ export interface SiteMeta {
   description: string;
   /** For link previews (`og:description`). Defaults to `description`. */
   shareDescription?: string;
+  /** Colours and the picture on Home. Defaults to "winter". */
+  theme?: ThemeId;
   /** The site's GitHub repository, "owner/name". `/edit` opens it in the Studio. */
   repo?: string;
+  /** The site's public address, e.g. "https://example.com/". Used for the canonical link, og:url, robots.txt and sitemap.xml. */
+  url?: string;
 }
 
 /** Everything a site renders from: the config plus its Markdown content. */
@@ -81,6 +87,8 @@ export interface CustomPage {
 
 export interface Profile {
   name: string;
+  /** Optional longer form of the name (e.g. with middle initials), shown on About instead of `name`. */
+  fullName?: string;
   /** Short lowercase id, shown as the home directory (`~/handle`). */
   handle: string;
   title: string;

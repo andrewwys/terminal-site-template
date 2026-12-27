@@ -14,7 +14,7 @@ const real = () => JSON.parse(readFileSync(CONFIG_FILE, "utf8"));
 const sample = (): any => ({
   $schema: "./site.config.schema.json",
   schemaVersion: 2,
-  site: { name: "ada-site", description: "Ada Lovelace — Analyst.", shareDescription: "Engines · Notes", repo: "ada/site" },
+  site: { name: "ada-site", description: "Ada Lovelace — Analyst.", shareDescription: "Engines · Notes", theme: "spring", repo: "ada/site", url: "https://ada.example.org/" },
   profile: {
     name: "Ada Lovelace",
     handle: "ada",
