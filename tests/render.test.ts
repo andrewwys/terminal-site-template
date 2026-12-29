@@ -47,7 +47,25 @@ describe("pages render from the site content they're given", () => {
     for (const s of ["First paragraph.", "Second paragraph.", "math-logic/", "Bernoulli numbers", 'alt="Photo of Ada"'])
       expect(out).toContain(s);
     expect(out).toContain("data:image/png;base64,AAAA");
+    expect(out).toContain("8-bit mode · hover or select");
     expectNoRealContent(out);
+  });
+
+  test("about, without a real-life photo: just the 8-bit picture, with no hint to hover", () => {
+    const site = fixtureSite();
+    site.config.profile.photo = { pixel: "cat", alt: "Ada's cat" };
+    setSite(site);
+    const out = about.render().value;
+    expect(out).toContain('<figure class="avatar-still" role="img" aria-label="Ada&#39;s cat">');
+    expect(out).toContain("<svg");
+    for (const s of ["8-bit mode", "hover or select", "avatar-real", "<button"]) expect(out).not.toContain(s);
+  });
+
+  test("about, with an uploaded 8-bit picture", () => {
+    const site = fixtureSite();
+    site.config.profile.photo = { pixel: "data:image/png;base64,BBBB", alt: "Me" };
+    setSite(site);
+    expect(about.render().value).toContain('<img class="pixel-img" src="data:image/png;base64,BBBB"');
   });
 
   test("contact", () => {

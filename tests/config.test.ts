@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONFIG_FILE, ConfigError, loadConfig, MAX_PHOTO_BYTES, migrateConfig, photoDataUrl, ROOT, validateConfig } from "../scripts/lib/config";
+import { CONFIG_FILE, ConfigError, inlinePhoto, loadConfig, MAX_PHOTO_BYTES, MAX_PIXEL_BYTES, migrateConfig, photoDataUrl, ROOT, validateConfig } from "../scripts/lib/config";
+import { isPreset } from "../src/data/photo";
 import { RESERVED_PAGE_IDS, V1_PAGES } from "../src/data/pages";
 
 const real = () => JSON.parse(readFileSync(CONFIG_FILE, "utf8"));
@@ -51,11 +52,13 @@ const problems = (config: unknown): string[] => {
 };
 
 describe("site.config.json", () => {
-  test("the committed config is valid and its photo is inlined", () => {
+  test("the committed config is valid and its picture is ready for the bundle", () => {
     const config = loadConfig();
     expect(config.schemaVersion).toBe(2);
     expect(config.profile.name.length).toBeGreaterThan(0);
-    expect(config.profile.photo.src).toStartWith("data:image/");
+    const { pixel, real } = config.profile.photo;
+    expect(pixel === "portrait" || isPreset(pixel!) || pixel!.startsWith("data:image/")).toBe(true);
+    if (real !== undefined) expect(real).toStartWith("data:image/");
   });
 
   test("without site.repo, a build on GitHub Actions uses the repository it runs in", () => {
@@ -138,6 +141,51 @@ describe("validateConfig", () => {
       c.profile.photo.src = src;
       expect(problems(c)).toEqual([expect.stringMatching(/^profile\.photo\.src must be/)]);
     }
+  });
+});
+
+describe("the About picture", () => {
+  const dir = mkdtempSync(join(tmpdir(), "site-picture-"));
+  mkdirSync(join(dir, "src/assets"), { recursive: true });
+  writeFileSync(join(dir, "src/assets/me.jpg"), Buffer.from([0xff, 0xd8, 0xff]));
+  writeFileSync(join(dir, "src/assets/me-8bit.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+  writeFileSync(join(dir, "src/assets/huge-8bit.png"), Buffer.alloc(MAX_PIXEL_BYTES + 1));
+  const withPhoto = (photo: unknown): any => ({ ...sample(), profile: { ...sample().profile, photo } });
+
+  test("takes an 8-bit picture and an optional real-life photo", () => {
+    for (const pixel of [undefined, "theme", "winter", "spring", "space-invaders", "robot", "cat", "ghost", "portrait", "src/assets/me.gif", "src/assets/me.svg"])
+      expect(problems(withPhoto({ ...(pixel ? { pixel } : {}), alt: "Me" }))).toEqual([]);
+    expect(problems(withPhoto({ pixel: "theme", real: "src/assets/me.jpg", alt: "Me" }))).toEqual([]);
+  });
+
+  test("rejects unknown pictures, paths outside the repo and mixed forms", () => {
+    expect(problems(withPhoto({ pixel: "dragon", alt: "Me" }))).toEqual([expect.stringMatching(/^profile\.photo\.pixel must be "theme", /)]);
+    expect(problems(withPhoto({ pixel: "../x.png", alt: "Me" }))).toEqual([expect.stringMatching(/^profile\.photo\.pixel must be/)]);
+    expect(problems(withPhoto({ real: "me.gif", alt: "Me" }))).toEqual([expect.stringMatching(/^profile\.photo\.real must be/)]);
+    expect(problems(withPhoto({ real: "", alt: "Me" }))).toEqual([expect.stringMatching(/^profile\.photo\.real must be/)]);
+    expect(problems(withPhoto({ src: "src/assets/me.jpg", pixel: "cat", alt: "Me" }))).toEqual(["profile.photo.pixel is not a known setting"]);
+  });
+
+  test('"theme" becomes the site\'s theme, presets stay, files become data: URLs', () => {
+    const c = (photo: unknown, theme?: string) => ({ ...withPhoto(photo), site: { ...sample().site, theme } });
+    expect(inlinePhoto(c({ alt: "Me" }, "space-invaders"), dir)).toEqual({ pixel: "space-invaders", alt: "Me" });
+    expect(inlinePhoto(c({ pixel: "theme", alt: "Me" }), dir).pixel).toBe("winter"); // the default theme
+    expect(inlinePhoto(c({ pixel: "cat", alt: "Me" }), dir).pixel).toBe("cat");
+    expect(inlinePhoto(c({ pixel: "src/assets/me-8bit.png", real: "src/assets/me.jpg", alt: "Me" }), dir)).toEqual({
+      pixel: "data:image/png;base64,iVBORw==",
+      real: "data:image/jpeg;base64,/9j/",
+      alt: "Me",
+    });
+  });
+
+  test("an older { src, alt } photo keeps its drawing and real photo", () => {
+    expect(inlinePhoto(withPhoto({ src: "src/assets/me.jpg", alt: "Me" }), dir)).toEqual({ pixel: "portrait", real: "data:image/jpeg;base64,/9j/", alt: "Me" });
+  });
+
+  test("files must exist and stay under their size limits", () => {
+    expect(() => inlinePhoto(withPhoto({ pixel: "src/assets/nope.png", alt: "Me" }), dir)).toThrow("profile.photo.pixel: no file at src/assets/nope.png");
+    expect(() => inlinePhoto(withPhoto({ pixel: "src/assets/huge-8bit.png", alt: "Me" }), dir)).toThrow("the limit is 128 KB");
+    expect(() => inlinePhoto(withPhoto({ real: "src/assets/nope.jpg", alt: "Me" }), dir)).toThrow("profile.photo.real: no file at src/assets/nope.jpg");
   });
 });
 

@@ -2,6 +2,7 @@
  * The rules for site.config.json, with no Node or Bun APIs, so the build (scripts/lib/config.ts)
  * and the Studio in the browser check a config the same way.
  */
+import { PIXEL_CHOICES, PIXEL_FILE, REAL_FILE } from "./photo";
 import { PAGE_ID_PATTERN, RESERVED_PAGE_IDS, V1_PAGES } from "./pages";
 import { THEME_IDS } from "./themes";
 import { LINK_IDS, PAGE_TYPES, type SiteConfig } from "./types";
@@ -117,13 +118,21 @@ export function validateConfig(input: unknown): SiteConfig {
 
     if (p.photo === undefined) {
       // reported by keys()
-    } else if (!isObj(p.photo)) fail("profile.photo", "must be an object with src and alt");
-    else {
+    } else if (!isObj(p.photo)) fail("profile.photo", "must be an object with pixel and alt");
+    else if ("src" in p.photo) {
+      // The older form: the real photo, with src/assets/portrait.ts as the 8-bit picture.
       keys(p.photo, "profile.photo", ["src", "alt"]);
       str(p.photo.alt, "profile.photo.alt", { max: 200 });
       const src = p.photo.src;
-      if (src !== undefined && (typeof src !== "string" || !/^(?!\/)(?!.*\.\.)[A-Za-z0-9._/-]+\.(svg|png|jpe?g|webp)$/i.test(src)))
-        fail("profile.photo.src", "must be a path from the repo root to an .svg, .png, .jpg, .jpeg or .webp file");
+      if (typeof src !== "string" || !REAL_FILE.test(src)) fail("profile.photo.src", "must be a path from the repo root to an .svg, .png, .jpg, .jpeg or .webp file");
+    } else {
+      keys(p.photo, "profile.photo", ["alt"], ["pixel", "real"]);
+      str(p.photo.alt, "profile.photo.alt", { max: 200 });
+      const { pixel, real } = p.photo;
+      if (pixel !== undefined && (typeof pixel !== "string" || !(PIXEL_CHOICES.includes(pixel) || PIXEL_FILE.test(pixel))))
+        fail("profile.photo.pixel", `must be ${PIXEL_CHOICES.map((c) => `"${c}"`).join(", ")} or a path from the repo root to a .png, .gif, .webp or .svg file`);
+      if (real !== undefined && (typeof real !== "string" || !REAL_FILE.test(real)))
+        fail("profile.photo.real", "must be a path from the repo root to a .jpg, .jpeg, .png or .webp file (leave it out for no real-life photo)");
     }
 
     if (p.links === undefined) {

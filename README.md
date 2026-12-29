@@ -33,8 +33,8 @@ Edit these on GitHub, or clone the repository and run it locally (below).
 | Posts | `content/posts/*.md` |
 | Projects | `content/projects/*.md`, with their images next to them |
 | Extra pages | `content/pages/<id>.md`, plus an entry under `pages` |
-| Your photo | `src/assets/`, and `profile.photo` in the config |
-| The 8-bit portrait | `src/assets/portrait.ts` |
+| The About picture (8-bit and real-life) | `profile.photo` in the config; your files in `src/assets/` |
+| Your own 8-bit drawing | `src/assets/portrait.ts` |
 
 `site.config.json` is checked on every build. A missing field, a misspelt setting or a link that
 isn't `https://`, `http://` or `mailto:` fails the build with a list of every problem. Editors
@@ -45,13 +45,18 @@ that understand JSON Schema (VS Code does) give autocomplete from `site.config.s
 Set `site.theme` to `winter` (the default), `space-invaders` or `spring`. Each has its own colours
 and its own animated picture on Home.
 
-### Your photo
+### The About picture
 
-Add a square image of at least 440×440 to `src/assets/` (`.svg`, `.png`, `.jpg`, `.jpeg` or
-`.webp`, up to 512 KB). Set `profile.photo.src` to its path and update `profile.photo.alt`.
+About shows an 8-bit picture. Add a real-life photo and it turns into the photo on hover,
+keyboard selection or tap. The Studio's About picture section does all of this, uploads included.
 
-The About page shows an 8-bit portrait that turns into the photo on hover. The portrait is a
-16×16 character map in `src/assets/portrait.ts`: redraw it to look like you.
+- `profile.photo.pixel`, the 8-bit picture: `"theme"` (the default, the one made for your
+  theme), a preset (`"winter"`, `"spring"`, `"space-invaders"`, `"robot"`, `"cat"`, `"ghost"`),
+  `"portrait"` for your own 16×16 drawing in `src/assets/portrait.ts`, or the path to your own
+  picture: `.png`, `.gif`, `.webp` or `.svg`, up to 128 KB. A small square image works best.
+- `profile.photo.real`, optional: the path to a `.jpg`, `.jpeg`, `.png` or `.webp` photo, up to
+  512 KB (about 440×440 is plenty). Without it, About shows just the 8-bit picture.
+- `profile.photo.alt`: what the picture shows, for screen readers.
 
 ### Contact form
 

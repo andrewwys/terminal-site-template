@@ -154,25 +154,70 @@
           }
         },
         "photo": {
-          "description": "The real photo on the About page, revealed from the 8-bit portrait.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "src",
-            "alt"
-          ],
-          "properties": {
-            "src": {
-              "description": "Path from the repo root to an .svg, .png, .jpg, .jpeg or .webp file (at most 512 KB). A square image of at least 440×440 works best.",
-              "type": "string",
-              "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.(svg|png|jpe?g|webp)$"
+          "description": "The picture on the About page: an 8-bit picture, and optionally a real-life photo it turns into on hover, focus or tap. Without a real-life photo, only the 8-bit picture is shown.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "alt"
+              ],
+              "properties": {
+                "pixel": {
+                  "description": "The 8-bit picture: \"theme\" (the default) for the one made for the site's theme; a preset (\"winter\", \"spring\", \"space-invaders\", \"robot\", \"cat\", \"ghost\"); \"portrait\" for the drawing in src/assets/portrait.ts; or a path from the repo root to a .png, .gif, .webp or .svg file of at most 128 KB.",
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "theme",
+                        "winter",
+                        "spring",
+                        "space-invaders",
+                        "robot",
+                        "cat",
+                        "ghost",
+                        "portrait"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.(png|gif|webp|svg)$"
+                    }
+                  ]
+                },
+                "real": {
+                  "description": "Optional real-life photo: a path from the repo root to a .jpg, .jpeg, .png or .webp file of at most 512 KB. About 440×440 is plenty. Leave it out to show only the 8-bit picture.",
+                  "type": "string",
+                  "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.(jpe?g|png|webp|svg)$"
+                },
+                "alt": {
+                  "description": "What the picture shows, for screen readers.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
             },
-            "alt": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
+            {
+              "description": "The older form: the real photo, with the drawing in src/assets/portrait.ts as the 8-bit picture. Still works.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "src",
+                "alt"
+              ],
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.(svg|png|jpe?g|webp)$"
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
             }
-          }
+          ]
         },
         "links": {
           "description": "Links on the Contact page, also used by the prompt's `open` command.",

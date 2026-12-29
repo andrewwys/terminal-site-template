@@ -20,8 +20,8 @@
       { "group": "Tools", "items": ["Bun", "Git", "GitHub Actions"] }
     ],
     "photo": {
-      "src": "src/assets/profile-real.svg",
-      "alt": "Placeholder photo"
+      "pixel": "theme",
+      "alt": "8-bit picture of me"
     },
     "links": [
       { "id": "github", "label": "GitHub", "display": "github.com/your-handle", "href": "https://github.com/your-handle" },

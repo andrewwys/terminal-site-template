@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { PALETTE, PIXEL_MAP } from "../src/components/avatar";
+import { EXTRA_PICTURES, PIXEL_PRESETS, pixelArtSvg, THEME_PICTURES } from "../src/data/pixel-presets";
+import { THEME_IDS } from "../src/data/themes";
 import { buildScene, buildSleigh, SCENE_COLS, SCENE_ROWS } from "../src/components/scene";
 import { esc, html, raw } from "../src/lib/html";
 
@@ -32,6 +34,23 @@ test("pixel avatar is 16x16 and uses only known colours", () => {
   for (const row of PIXEL_MAP) {
     expect(row).toHaveLength(16);
     for (const ch of row) expect(PALETTE[ch]).toBeDefined();
+  }
+});
+
+test("every theme has its own 8-bit picture, and there are at least 3 more", () => {
+  for (const t of THEME_IDS) expect(THEME_PICTURES[t]).toBeDefined();
+  expect(Object.keys(EXTRA_PICTURES).length).toBeGreaterThanOrEqual(3);
+  for (const id of Object.keys(EXTRA_PICTURES)) expect(THEME_IDS as readonly string[]).not.toContain(id);
+});
+
+test("every 8-bit preset is 16x16 and uses only its own colours", () => {
+  for (const [id, art] of Object.entries(PIXEL_PRESETS)) {
+    expect(art.map, id).toHaveLength(16);
+    for (const row of art.map) {
+      expect(row, id).toHaveLength(16);
+      for (const ch of row) expect(art.palette[ch], `${id}: "${ch}"`).toBeDefined();
+    }
+    expect(pixelArtSvg(art).match(/<rect /g)).toHaveLength(256);
   }
 });
 

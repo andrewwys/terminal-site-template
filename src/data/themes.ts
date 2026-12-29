@@ -1,6 +1,7 @@
 /**
  * The site's themes: `site.theme` in site.config.json. Each has its own colours (styles.css,
- * `[data-theme="…"]`) and its own animated scene on Home (src/components/art-*.ts).
+ * `[data-theme="…"]`), its own animated scene on Home (src/components/art-*.ts) and its own 8-bit
+ * picture for About (THEME_PICTURES in src/data/pixel-presets.ts; the typecheck asks for it).
  */
 export const THEMES = {
   winter: { label: "Winter", bg: "#141413", boot: "snow machine online" },

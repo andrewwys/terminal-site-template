@@ -14,7 +14,7 @@ describe("site.url", () => {
   test("accepts an https address and rejects anything else", () => {
     const withUrl = (url: unknown) => {
       const c: any = fixtureSite().config;
-      c.profile.photo.src = "src/assets/profile-real.svg";
+      c.profile.photo = { pixel: "spring", alt: "Photo of Ada" };
       c.site.url = url;
       return () => validateConfig(c);
     };

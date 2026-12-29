@@ -1,3 +1,4 @@
+import type { PhotoConfig } from "./photo";
 import type { ThemeId } from "./themes";
 
 /** `site.config.json`: everything personal about the site. Checked at build time by `scripts/lib/config.ts`. */
@@ -96,11 +97,11 @@ export interface Profile {
   /** Each string is one paragraph. */
   bio: string[];
   skills: SkillGroup[];
-  photo: {
-    /** In the config: a path from the repo root. In the bundle: a `data:` URL of that file. */
-    src: string;
-    alt: string;
-  };
+  /**
+   * The picture on About (see src/data/photo.ts). In the bundle it's always in the current form:
+   * `pixel` is a preset id, "portrait" or a `data:` URL, and `real`, if any, a `data:` URL.
+   */
+  photo: PhotoConfig;
   links: SocialLink[];
   /** Formspree form ID (the part after https://formspree.io/f/). */
   formspreeId: string;

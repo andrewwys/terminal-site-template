@@ -1,7 +1,7 @@
 {
   "template": "andrewwys/terminal-site-template",
-  "version": "v1.1.0",
-  "source": "andrewwys/bun-andrewwy@338912595ebdd479711e3a4d38f5cb500c1d02e4",
+  "version": "v1.2.0",
+  "source": "andrewwys/bun-andrewwy@a3ee40cd57cced9b86bc749422ae425001ee05eb",
   "files": [
     ".github/workflows/ci.yml",
     ".github/workflows/deploy-pages.yml",
@@ -40,6 +40,8 @@
     "src/data/config-rules.ts",
     "src/data/nav.ts",
     "src/data/pages.ts",
+    "src/data/photo.ts",
+    "src/data/pixel-presets.ts",
     "src/data/site.ts",
     "src/data/studio.ts",
     "src/data/themes.ts",

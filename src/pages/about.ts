@@ -1,4 +1,5 @@
 import { avatarMarkup, mountAvatar } from "../components/avatar";
+import { photoSettings } from "../data/photo";
 import { profile } from "../data/site";
 import { html } from "../lib/html";
 import type { Page } from "./types";
@@ -11,7 +12,7 @@ export const about: Page = {
     const p = profile();
     return html`
     <div class="about-grid">
-      ${avatarMarkup(p.photo.src, p.photo.alt)}
+      ${avatarMarkup(photoSettings(p.photo))}
 
       <section class="tool" aria-labelledby="bio-h">
         <h2 id="bio-h" class="tool-call"><span class="dot" aria-hidden="true">⏺</span> Read<span class="dim">(about.md)</span></h2>

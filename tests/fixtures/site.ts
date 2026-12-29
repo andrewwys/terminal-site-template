@@ -32,7 +32,7 @@ export const fixtureSite = (): SiteContent => ({
       keywords: ["Engines", "Notes"],
       bio: ["First paragraph.", "Second paragraph."],
       skills: [{ group: "Math & Logic", items: ["Bernoulli numbers"] }],
-      photo: { src: "data:image/png;base64,AAAA", alt: "Photo of Ada" },
+      photo: { pixel: "spring", real: "data:image/png;base64,AAAA", alt: "Photo of Ada" },
       links: [
         { id: "github", label: "GitHub", display: "github.com/ada", href: "https://github.com/ada" },
         { id: "email", label: "Email", display: "ada@example.org", href: "mailto:ada@example.org" },
